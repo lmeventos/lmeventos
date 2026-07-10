@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="speakeasy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LM Eventos — Bar & Eventos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: 'Fraunces', serif;
+    --font-body: 'Work Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  /* ---- Palette: Amber Speakeasy (default) ---- */
+  html[data-theme="speakeasy"] {
+    --bg: #1a1512;
+    --bg-soft: #221b16;
+    --accent: #c9812f;
+    --accent-soft: #8b5e34;
+    --text: #f2e8dc;
+    --muted: #a3927e;
+    --grain-a: rgba(201,129,47,0.08);
+    --grain-b: rgba(0,0,0,0.35);
+  }
+
+  /* ---- Palette: Neon After Hours ---- */
+  html[data-theme="neon"] {
+    --bg: #12101c;
+    --bg-soft: #191627;
+    --accent: #ff3d81;
+    --accent-soft: #29e0d6;
+    --text: #f2eeff;
+    --muted: #8c86ac;
+    --grain-a: rgba(255,61,129,0.10);
+    --grain-b: rgba(41,224,214,0.08);
+  }
+
+  /* ---- Palette: Botanical Terrace ---- */
+  html[data-theme="botanical"] {
+    --bg: #16231c;
+    --bg-soft: #1c2b22;
+    --accent: #d4a24c;
+    --accent-soft: #c98a7a;
+    --text: #eef1e6;
+    --muted: #92a394;
+    --grain-a: rgba(212,162,76,0.09);
+    --grain-b: rgba(201,138,122,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    transition: background-color 0.6s ease, color 0.6s ease;
+  }
+
+  /* ---- Hero background: layered warm glow + subtle grain ---- */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, var(--grain-a), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 85% 90%, var(--grain-b), transparent 60%),
+      var(--bg);
+    transition: background 0.6s ease;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  /* ---- Pour transition overlay ---- */
+  .pour-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    background: var(--pour-color, var(--bg));
+    opacity: 0;
+    visibility: hidden;
+    clip-path: circle(0% at var(--pour-x, 50%) var(--pour-y, 50%));
+  }
+  .pour-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    transition: clip-path 0.7s cubic-bezier(.65,0,.35,1), opacity 0.05s linear, visibility 0.05s linear;
+    clip-path: circle(150% at var(--pour-x, 50%) var(--pour-y, 50%));
+  }
+
+  /* ---- Nav ---- */
+  nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 5vw;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(20px, 2.4vw, 28px);
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .brand span {
+    color: var(--accent);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14.5px;
+    letter-spacing: 0.03em;
+    position: relative;
+    transition: color 0.3s ease;
+  }
+
+  .nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0; bottom: -6px;
+    width: 0%;
+    height: 1px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  /* ---- Coaster palette switcher ---- */
+  .coasters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+    border-radius: 999px;
+  }
+
+  .coaster-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding-right: 4px;
+    border-right: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+    margin-right: 2px;
+  }
+
+  .coaster {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.15);
+    position: relative;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .coaster:hover { transform: translateY(-2px) scale(1.08); }
+
+  .coaster[data-theme-btn="speakeasy"] { background: radial-gradient(circle at 35% 30%, #e0a75a, #c9812f 60%, #8b5e34); }
+  .coaster[data-theme-btn="neon"] { background: radial-gradient(circle at 35% 30%, #ff6fa8, #ff3d81 55%, #29e0d6); }
+  .coaster[data-theme-btn="botanical"] { background: radial-gradient(circle at 35% 30%, #e6c47a, #d4a24c 55%, #c98a7a); }
+
+  .coaster.active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  /* ---- Hero content placeholder (kept minimal — next section) ---- */
+  .hero-content {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 0 5vw;
+    max-width: 1400px;
+    margin: 0 auto;
+    min-height: calc(100vh - 96px);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(42px, 7vw, 96px);
+    line-height: 1.02;
+    max-width: 900px;
+    color: var(--text);
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 480px;
+    line-height: 1.6;
+  }
+
+  /* ---- Mobile menu toggle ---- */
+  .menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 20;
+  }
+
+  .menu-toggle span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background: var(--text);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.6s ease;
+  }
+
+  .menu-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle.open span:nth-child(2) { opacity: 0; }
+  .menu-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 5vw 28px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+    transform: translateY(-8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s ease, background-color 0.6s ease;
+  }
+
+  .mobile-panel.open {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .mobile-panel a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--muted) 15%, transparent);
+  }
+
+  .mobile-panel a:last-child { border-bottom: none; }
+
+  @media (max-width: 780px) {
+    .nav-links { display: none; }
+    .menu-toggle { display: flex; }
+    .hero-title { font-size: clamp(36px, 10vw, 56px); }
+    .coaster-label { display: none; }
+    nav { padding: 22px 6vw; }
+  }
+
+  @media (max-width: 420px) {
+    .coasters { padding: 6px 8px; gap: 8px; }
+    .coaster { width: 19px; height: 19px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pour-overlay" id="pourOverlay"></div>
+
+<div class="hero">
+  <nav>
+    <div class="brand">LM <span>Eventos</span></div>
+
+    <div class="nav-links">
+      <a href="#menu">Cardápio</a>
+      <a href="#events">Eventos</a>
+      <a href="#gallery">Galeria</a>
+      <a href="#book">Reservar</a>
+      <a href="#contact">Contato</a>
+    </div>
+
+    <div class="nav-right">
+      <div class="coasters" id="coasters">
+        <span class="coaster-label">Mood</span>
+        <div class="coaster active" data-theme-btn="speakeasy" title="Amber Speakeasy"></div>
+        <div class="coaster" data-theme-btn="neon" title="Neon After Hours"></div>
+        <div class="coaster" data-theme-btn="botanical" title="Botanical Terrace"></div>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="mobile-panel" id="mobilePanel">
+      <a href="#menu">Cardápio</a>
+      <a href="#events">Eventos</a>
+      <a href="#gallery">Galeria</a>
+      <a href="#book">Reservar</a>
+      <a href="#contact">Contato</a>
+    </div>
+  </nav>
+
+  <div class="hero-content">
+    <div class="eyebrow">Bar &amp; Eventos Privados — Desde 2024</div>
+    <h1 class="hero-title">Onde a noite <em>brinda</em> ao redor do bar.</h1>
+    <p class="hero-sub">Cada copo conta uma história. Cada evento, uma noite para lembrar.</p>
+  </div>
+</div>
+
+<script>
+  const html = document.documentElement;
+  const overlay = document.getElementById('pourOverlay');
+  const themeColors = {
+    speakeasy: '#1a1512',
+    neon: '#12101c',
+    botanical: '#16231c'
+  };
+
+  const menuToggle = document.getElementById('menuToggle');
+  const mobilePanel = document.getElementById('mobilePanel');
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = mobilePanel.classList.toggle('open');
+    menuToggle.classList.toggle('open', isOpen);
+    menuToggle.setAttribute('aria-expanded', isOpen);
+  });
+
+  mobilePanel.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobilePanel.classList.remove('open');
+      menuToggle.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  document.querySelectorAll('.coaster').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const theme = btn.dataset.themeBtn;
+      if (html.dataset.theme === theme) return;
+
+      const rect = btn.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      overlay.style.setProperty('--pour-x', x + 'px');
+      overlay.style.setProperty('--pour-y', y + 'px');
+      overlay.style.setProperty('--pour-color', themeColors[theme]);
+
+      overlay.classList.add('active');
+
+      // Swap theme slightly after the wipe starts covering the screen
+      setTimeout(() => {
+        html.setAttribute('data-theme', theme);
+        document.querySelectorAll('.coaster').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+      }, 200);
+
+      // Reset overlay after transition completes
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        overlay.style.clipPath = 'circle(0% at var(--pour-x) var(--pour-y))';
+      }, 750);
+    });
+  });
+</script>
+
+</body>
+</html>
